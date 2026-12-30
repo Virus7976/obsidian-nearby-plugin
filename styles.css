@@ -1,4 +1,5 @@
-/* Nearby: Obsidian's own colours, sizes and fonts only, so it fits every theme. */
+/* Nearby uses Obsidian's own Search and Backlinks parts (nav-header, search-input-container, search-result,
+   tree-item, search-result-file-match). Only what those parts do not cover is here. */
 
 .nearby-view {
 	display: flex;
@@ -7,21 +8,20 @@
 	overflow: hidden;
 }
 
-.nearby-top {
-	padding: var(--size-4-2) var(--size-4-3) var(--size-4-1);
-	display: flex;
-	flex-direction: column;
-	gap: var(--size-4-1);
-}
+.nearby-search { padding: 0 var(--size-4-3) var(--size-4-2); flex: none; }
+.nearby-search .search-input-container { margin: 0; width: 100%; }
+.nearby-search input::-webkit-search-cancel-button { display: none; }
+.nearby-search input:placeholder-shown + .search-input-clear-button { display: none; }
 
-.nearby-for {
-	font-size: var(--font-ui-smaller);
-	color: var(--text-faint);
+.nearby-view .search-results-info { flex: none; min-width: 0; overflow: hidden; }
+.nearby-view .search-results-info.is-hidden { display: none; }
+.nearby-view .search-results-result-count {
+	min-width: 0;
+	flex: 1;
 	white-space: nowrap;
 	overflow: hidden;
 	text-overflow: ellipsis;
 }
-.nearby-for.is-hidden { display: none; }
 
 .nearby-list {
 	flex: 1;
@@ -29,149 +29,35 @@
 	padding: 0 var(--size-4-2) var(--size-4-4);
 }
 
-.nearby-empty,
-.nearby-note {
-	color: var(--text-muted);
-	font-size: var(--font-ui-small);
-	padding: var(--size-4-3);
-	line-height: var(--line-height-normal);
-}
-.nearby-note { padding: var(--size-4-1) var(--size-4-3) var(--size-4-2); }
+/* Folded results hide their matches, as in Search. */
+.nearby-view .tree-item.is-collapsed > .search-result-file-matches,
+.nearby-view .tree-item.is-collapsed > .tree-item-children { display: none; }
 
-.nearby-section + .nearby-section { margin-top: var(--size-4-3); }
+.nearby-section + .nearby-section { margin-top: var(--size-4-2); }
+.nearby-section-title { font-weight: var(--font-semibold); color: var(--text-muted); }
 
-.nearby-head {
-	font-size: var(--font-ui-small);
-	font-weight: var(--font-semibold);
-	color: var(--text-muted);
-}
-.nearby-head .collapse-icon.is-collapsed svg { transform: rotate(-90deg); }
-
-/* A row: picture, name, kind and why; its buttons on hover; a chevron that turns when open. */
-.nearby-row {
-	display: flex;
-	gap: var(--size-4-2);
-	align-items: center;
-	padding: var(--size-4-1) var(--size-4-2);
-	border-radius: var(--radius-s);
-	cursor: pointer;
-	min-height: 40px;
-}
-.nearby-row:hover,
-.nearby-word:hover { background-color: var(--background-modifier-hover); }
-.nearby-row:focus-visible,
-.nearby-word:focus-visible { box-shadow: 0 0 0 2px var(--background-modifier-border-focus); outline: none; }
-.nearby-item.is-open > .nearby-row { background-color: var(--background-modifier-hover); }
-
-.nearby-pic {
-	flex: 0 0 auto;
-	width: 28px;
-	height: 42px;
-	border-radius: var(--radius-s);
-	overflow: hidden;
-	background-color: var(--background-modifier-hover);
-	display: flex;
-	align-items: center;
-	justify-content: center;
-	color: var(--text-faint);
-}
-.nearby-pic img { width: 100%; height: 100%; object-fit: cover; display: block; }
-.nearby-pic.is-icon { height: 28px; background: none; }
-.nearby-pic.is-icon svg { width: var(--icon-s); height: var(--icon-s); }
-
-.nearby-body { flex: 1; min-width: 0; }
-
-.nearby-title {
-	font-size: var(--font-ui-small);
-	font-weight: var(--font-medium);
-	color: var(--text-normal);
+/* The kind and why after a name, and a word's meaning after the word: quiet, cut at the edge. */
+.nearby-view .tree-item-inner {
+	white-space: nowrap;
 	overflow: hidden;
 	text-overflow: ellipsis;
-	white-space: nowrap;
 }
-
-.nearby-meta {
+.nearby-why {
+	color: var(--text-faint);
 	font-size: var(--font-ui-smaller);
-	color: var(--text-faint);
-	overflow: hidden;
-	text-overflow: ellipsis;
-	white-space: nowrap;
+	margin-inline-start: var(--size-4-2);
 }
+.nearby-pin { color: var(--text-accent); margin-inline-end: var(--size-4-1); }
+.nearby-pin svg { width: var(--icon-xs); height: var(--icon-xs); vertical-align: -2px; }
 
-.nearby-chevron { flex: 0 0 auto; color: var(--text-faint); display: flex; }
-.nearby-chevron svg { width: var(--icon-xs, 14px); height: var(--icon-xs, 14px); transition: transform 120ms ease; }
-.nearby-item.is-open .nearby-chevron svg { transform: rotate(90deg); }
+.nearby-word.is-used .tree-item-inner > span:first-child { color: var(--text-faint); }
+.nearby-used { color: var(--color-green); display: inline-flex; }
+.nearby-used svg { width: var(--icon-xs); height: var(--icon-xs); }
 
-/* Buttons show on hover and focus; always on a phone, where there is no hover. */
-.nearby-actions {
-	display: flex;
-	gap: 0;
-	align-items: center;
-	opacity: 0;
-	flex: 0 0 auto;
-}
-.nearby-row:hover .nearby-actions,
-.nearby-row:focus-within .nearby-actions,
-.nearby-row.is-pinned .nearby-actions,
-.nearby-word:hover .nearby-actions,
-.nearby-word:focus-within .nearby-actions,
-.nearby-piece:hover .nearby-actions,
-.nearby-piece:focus-within .nearby-actions,
-.is-mobile .nearby-actions { opacity: 1; }
-.nearby-btn.is-active { color: var(--interactive-accent); }
+/* Insert shows on hover, as Search's own hover buttons; always on a phone. */
+.nearby-view .search-result-file-match .search-result-hover-button { opacity: 0; }
+.nearby-view .search-result-file-match:hover .search-result-hover-button,
+.nearby-view .search-result-file-match:focus-within .search-result-hover-button,
+.is-mobile .nearby-view .search-result-file-match .search-result-hover-button { opacity: 1; }
 
-/* Open: the pieces that fit, under the row, lined up with its name. */
-.nearby-more {
-	display: flex;
-	flex-direction: column;
-	gap: var(--size-4-2);
-	padding: var(--size-4-2) var(--size-4-2) var(--size-4-3) calc(28px + var(--size-4-2) * 2);
-}
-.nearby-piece { display: flex; gap: var(--size-4-1); align-items: flex-start; }
-.nearby-piece .nearby-snippet { flex: 1; }
-.nearby-snippet {
-	font-size: var(--font-ui-small);
-	color: var(--text-muted);
-	line-height: var(--line-height-normal);
-	overflow-wrap: anywhere;
-	border-inline-start: 2px solid var(--background-modifier-border);
-	padding-inline-start: var(--size-4-2);
-}
-/* Four lines until you click the piece. */
-.nearby-piece .nearby-snippet:not(.is-full) {
-	display: -webkit-box;
-	-webkit-line-clamp: 4;
-	-webkit-box-orient: vertical;
-	overflow: hidden;
-	cursor: pointer;
-}
-.nearby-snippet.is-quote { border-inline-start-color: var(--blockquote-border-color, var(--interactive-accent)); }
-.nearby-where { color: var(--text-faint); }
-.nearby-open { align-self: flex-start; font-size: var(--font-ui-smaller); }
-
-/* A word: the word, its meaning on the same line; a check when it is in the paragraph already. */
-.nearby-word {
-	display: flex;
-	align-items: center;
-	gap: var(--size-4-2);
-	padding: var(--size-4-1) var(--size-4-2);
-	border-radius: var(--radius-s);
-	cursor: pointer;
-}
-.nearby-word-text {
-	flex: 1;
-	min-width: 0;
-	overflow: hidden;
-	text-overflow: ellipsis;
-	white-space: nowrap;
-	font-size: var(--font-ui-small);
-}
-.nearby-word-name { color: var(--text-normal); font-weight: var(--font-medium); }
-.nearby-word-meaning { color: var(--text-faint); margin-inline-start: var(--size-4-2); }
-.nearby-word.is-used .nearby-word-name { color: var(--text-faint); }
-.nearby-word.is-used .nearby-actions { opacity: 1; }
-.nearby-used { color: var(--color-green); display: flex; }
-.nearby-used svg { width: var(--icon-s); height: var(--icon-s); }
-
-.is-mobile .nearby-row { min-height: 48px; }
-.is-mobile .nearby-word { min-height: 44px; }
+.nearby-view .search-empty-state { padding: var(--size-4-2) var(--size-4-3); }

@@ -8,13 +8,13 @@ Write about fear, and it shows the film you clipped a scene from, the book quote
 
 1. Open the pane: click the radar icon in the ribbon, or run **Nearby: Open**.
 2. Write in a note. When you stop typing, the pane reads the paragraph your cursor is in.
-3. The pane lists the films, books and videos that fit, one short row each, and your own notes under them.
-   - Click a row to open it. It shows the pieces of that note that fit. **Insert quote** puts a piece in as a quote, with its link under it. Click a piece to read all of it.
-   - **Insert link** on a row puts a link to the note at your cursor.
-   - **Pin** keeps the row at the top while you write.
-   - **Open note** opens it in a new tab.
-   - Drag a row into your note for a link. Drag a piece for a quote.
-   - Hold Ctrl (Cmd on a Mac) and point at a row to see Obsidian's page preview.
+3. The pane looks like Obsidian's own Search pane. It lists the films, books and videos that fit, then your own notes, then your words.
+   - Click a name to open it. You see the pieces of that note that fit, with the shared words highlighted.
+   - Point at a piece and click **Insert** to put it in as a quote, with its link under it. Click the piece itself to open the note there.
+   - Right-click a name for **Insert link**, **Insert quote**, **Pin to the top** and **Open in new tab**.
+   - Drag a name into your note for a link. Drag a piece for a quote.
+   - Hold Ctrl (Cmd on a Mac) and point at a name to see Obsidian's page preview.
+   - Click a word to put it in at your cursor.
    - Two notes about one film or book (say, a movie tracker's note and a clipping) show as one row.
 4. Click a word to put it in your note. A check shows the words already in this paragraph.
 
@@ -30,7 +30,7 @@ The pane holds still while your mouse or keys are in it, so a card never moves a
 - **Names.** A note you name or link in your paragraph comes first, marked "You named it".
 - **Meaning (optional).** A small model finds pieces that say the same thing in other words, like "afraid" and "dread". It runs on your device. See below.
 
-Each row says why it shows: the words it shares with your paragraph, "You named it", or "close in meaning".
+Each result says why it shows: the words it shares with your paragraph, "You named it", or "close in meaning".
 
 ## What a note is
 

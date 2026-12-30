@@ -1,6 +1,6 @@
 {
 	"name": "nearby",
-	"version": "1.1.0",
+	"version": "1.2.0",
 	"description": "Shows the notes, quotes and words from your vault that fit the paragraph you are writing.",
 	"main": "main.js",
 	"private": true,

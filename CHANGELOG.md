@@ -1,5 +1,11 @@
 # What's new
 
+## 1.2.0 (30 Dec 2026)
+
+- The pane is built from Obsidian's own Search pane parts now, so it looks and works like the rest of Obsidian: folding results with a count, the matches under each, and the shared words in Obsidian's search highlight.
+- Insert shows when you point at a piece. Right-click a name for Insert link, Insert quote, Pin and Open in new tab.
+- Click a word to put it in.
+
 ## 1.1.0 (30 Dec 2026)
 
 - The pane is a short list now: one row per film, book or video, with its picture, kind and why it fits. Click a row to open the pieces that fit.

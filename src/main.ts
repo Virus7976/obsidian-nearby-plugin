@@ -3,7 +3,7 @@ import { MarkdownView, Notice, Plugin, TFile, debounce, getAllTags, type CachedM
 import { headingAbove, paragraphAt, splitBlocks, type Block } from "./core/blocks";
 import { NearIndex, type Hit, type NoteInfo } from "./core/index";
 import { displayName, firstPicture, isMedia, kindOf, pictureOf } from "./core/media";
-import { clip } from "./core/text";
+import { clip, plain, terms } from "./core/text";
 import { WordIndex, parseObsiVocabulary, wordFromNote, type RankedWord, type Word } from "./core/words";
 import { Meaning, toBytes } from "./meaning";
 import { NEAR_NOTE, NEAR_WORD, cleanSettings, type NearbySettings } from "./settings";
@@ -36,6 +36,8 @@ export interface Results {
 	/** Your own notes that fit. */
 	notes: Hit[];
 	words: RankedWord[];
+	/** The word keys of the paragraph or search, for the highlight. */
+	keys: string[];
 }
 
 /** A word list file of the Obsi apps. */
@@ -400,7 +402,7 @@ export default class NearbyPlugin extends Plugin {
 		});
 		const words = this.settings.words ? this.words.rank(c.text, meaning, 12, NEAR_WORD[this.settings.near]) : [];
 		const { hits, notes } = this.split(found, this.settings.cards);
-		this.results = { mode: "paragraph", label: clip(c.text.replace(/\s+/g, " "), 60), hits, notes, words };
+		this.results = { mode: "paragraph", label: clip(c.text.replace(/\s+/g, " "), 60), hits, notes, words, keys: terms(plain(q)) };
 		this.views().forEach((v) => v.show(this.results));
 	}
 
@@ -424,7 +426,7 @@ export default class NearbyPlugin extends Plugin {
 		const byName = this.words.all.filter((w) => w.word.toLowerCase().includes(lower) && !ranked.some((r) => r.word.id === w.id)).map((w) => ({ word: w, score: 99, used: false }));
 		const words = this.settings.words ? [...byName, ...ranked].slice(0, 20) : [];
 		const { hits, notes } = this.split(found, 20);
-		this.results = { mode: "search", label: t, hits, notes, words };
+		this.results = { mode: "search", label: t, hits, notes, words, keys: terms(plain(t)) };
 		this.views().forEach((v) => v.show(this.results));
 	}
 
