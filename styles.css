@@ -1,0 +1,175 @@
+/* Nearby: Obsidian's own colours, sizes and fonts only, so it fits every theme. */
+
+.nearby-view {
+	display: flex;
+	flex-direction: column;
+	padding: 0;
+	overflow: hidden;
+}
+
+.nearby-top {
+	padding: var(--size-4-2) var(--size-4-3) var(--size-4-1);
+	display: flex;
+	flex-direction: column;
+	gap: var(--size-4-1);
+}
+
+.nearby-for {
+	font-size: var(--font-ui-smaller);
+	color: var(--text-faint);
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+.nearby-for.is-hidden { display: none; }
+
+.nearby-list {
+	flex: 1;
+	overflow-y: auto;
+	padding: 0 var(--size-4-2) var(--size-4-4);
+}
+
+.nearby-empty,
+.nearby-note {
+	color: var(--text-muted);
+	font-size: var(--font-ui-small);
+	padding: var(--size-4-3);
+	line-height: var(--line-height-normal);
+}
+.nearby-note { padding: var(--size-4-1) var(--size-4-3) var(--size-4-2); }
+
+.nearby-section + .nearby-section { margin-top: var(--size-4-3); }
+
+.nearby-head {
+	font-size: var(--font-ui-small);
+	font-weight: var(--font-semibold);
+	color: var(--text-muted);
+}
+.nearby-head .collapse-icon.is-collapsed svg { transform: rotate(-90deg); }
+
+/* A card: picture, title, kind and why, the piece; its buttons on the right. */
+.nearby-card {
+	display: flex;
+	gap: var(--size-4-3);
+	align-items: flex-start;
+	padding: var(--size-4-2);
+	border-radius: var(--radius-m);
+	cursor: pointer;
+	position: relative;
+}
+.nearby-card:hover,
+.nearby-word:hover { background-color: var(--background-modifier-hover); }
+.nearby-card:focus-visible,
+.nearby-word:focus-visible { box-shadow: 0 0 0 2px var(--background-modifier-border-focus); outline: none; }
+.nearby-card.is-pinned { background-color: var(--background-secondary-alt); }
+
+.nearby-pic {
+	flex: 0 0 auto;
+	width: 40px;
+	height: 60px;
+	border-radius: var(--radius-s);
+	overflow: hidden;
+	background-color: var(--background-modifier-hover);
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	color: var(--text-faint);
+}
+.nearby-pic img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.nearby-pic.is-icon { height: 40px; }
+
+.nearby-body { flex: 1; min-width: 0; }
+
+.nearby-title {
+	font-size: var(--font-ui-small);
+	font-weight: var(--font-semibold);
+	color: var(--text-normal);
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.nearby-meta {
+	font-size: var(--font-ui-smaller);
+	color: var(--text-faint);
+	margin-top: 1px;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.nearby-snippet {
+	margin-top: var(--size-4-1);
+	font-size: var(--font-ui-small);
+	color: var(--text-muted);
+	line-height: var(--line-height-normal);
+	overflow-wrap: anywhere;
+}
+.nearby-snippet.is-quote {
+	border-inline-start: 2px solid var(--blockquote-border-color, var(--interactive-accent));
+	padding-inline-start: var(--size-4-2);
+	font-style: italic;
+}
+.nearby-where { color: var(--text-faint); font-style: normal; }
+/* Closed cards show three lines; an open card shows the whole piece. */
+.nearby-card[aria-expanded="false"] .nearby-snippet {
+	display: -webkit-box;
+	-webkit-line-clamp: 3;
+	-webkit-box-orient: vertical;
+	overflow: hidden;
+}
+
+/* Buttons show on hover and focus; always on a phone, where there is no hover. */
+.nearby-actions {
+	display: flex;
+	gap: 2px;
+	align-items: center;
+	opacity: 0;
+	flex: 0 0 auto;
+}
+.nearby-card:hover > .nearby-actions,
+.nearby-card:focus-within > .nearby-actions,
+.nearby-word:hover .nearby-actions,
+.nearby-word:focus-within .nearby-actions,
+.nearby-piece:hover .nearby-actions,
+.nearby-card.is-pinned > .nearby-actions,
+.is-mobile .nearby-actions { opacity: 1; }
+.nearby-card > .nearby-actions { flex-direction: column; }
+.nearby-btn.is-active { color: var(--interactive-accent); }
+
+.nearby-more {
+	margin-top: var(--size-4-2);
+	display: flex;
+	flex-direction: column;
+	gap: var(--size-4-2);
+}
+.nearby-piece { display: flex; gap: var(--size-4-1); align-items: flex-start; }
+.nearby-piece .nearby-snippet { flex: 1; margin-top: 0; }
+.nearby-open { align-self: flex-start; font-size: var(--font-ui-smaller); }
+
+/* A word: the word, its meaning on the same line; a check when it is in the paragraph already. */
+.nearby-word {
+	display: flex;
+	align-items: center;
+	gap: var(--size-4-2);
+	padding: var(--size-4-1) var(--size-4-2);
+	border-radius: var(--radius-s);
+	cursor: pointer;
+}
+.nearby-word-text {
+	flex: 1;
+	min-width: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+	font-size: var(--font-ui-small);
+}
+.nearby-word-name { color: var(--text-normal); font-weight: var(--font-medium); }
+.nearby-word-meaning { color: var(--text-faint); margin-inline-start: var(--size-4-2); }
+.nearby-word.is-used .nearby-word-name { color: var(--text-faint); }
+.nearby-word.is-used .nearby-actions { opacity: 1; }
+.nearby-used { color: var(--color-green); display: flex; }
+.nearby-used svg { width: var(--icon-s); height: var(--icon-s); }
+
+.is-mobile .nearby-card { padding: var(--size-4-3) var(--size-4-2); }
+.is-mobile .nearby-word { min-height: 44px; }
