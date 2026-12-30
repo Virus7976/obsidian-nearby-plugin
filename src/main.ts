@@ -2,7 +2,7 @@ import { EditorView, type ViewUpdate } from "@codemirror/view";
 import { MarkdownView, Notice, Plugin, TFile, debounce, getAllTags, type CachedMetadata, type WorkspaceLeaf } from "obsidian";
 import { headingAbove, paragraphAt, splitBlocks, type Block } from "./core/blocks";
 import { NearIndex, type Hit, type NoteInfo } from "./core/index";
-import { firstPicture, kindOf, pictureOf } from "./core/media";
+import { displayName, firstPicture, isMedia, kindOf, pictureOf } from "./core/media";
 import { clip } from "./core/text";
 import { WordIndex, parseObsiVocabulary, wordFromNote, type RankedWord, type Word } from "./core/words";
 import { Meaning, toBytes } from "./meaning";
@@ -31,7 +31,10 @@ export interface Results {
 	mode: "paragraph" | "search";
 	/** What the results are for, in a few words. */
 	label: string;
+	/** Films, books, videos… that fit. */
 	hits: Hit[];
+	/** Your own notes that fit. */
+	notes: Hit[];
 	words: RankedWord[];
 }
 
@@ -163,7 +166,7 @@ export default class NearbyPlugin extends Plugin {
 		const tags = cache ? (getAllTags(cache) ?? []) : [];
 		const al: unknown = fm?.aliases ?? fm?.alias;
 		const aliases = (Array.isArray(al) ? al : typeof al === "string" ? [al] : []).filter((x): x is string => typeof x === "string");
-		return { path: f.path, title: f.basename, kind: kindOf(fm, tags, f.path), picture: pictureOf(fm) || firstPicture(text), aliases, tags, word: this.isWordNote(cache) };
+		return { path: f.path, title: f.basename, name: displayName(f.basename, fm), kind: kindOf(fm, tags, f.path), picture: pictureOf(fm) || firstPicture(text), aliases, tags, word: this.isWordNote(cache) };
 	}
 
 	/** A word kept as a note: it has one of the word tags, or a "word" property. */
@@ -386,17 +389,18 @@ export default class NearbyPlugin extends Plugin {
 		}
 		const q = c.heading ? c.heading + "\n" + c.text : c.text;
 		const meaning = this.settings.meaning && this.meaning.ready ? this.meaning.embed(q) : null;
-		const hits = this.index.query({
+		const found = this.index.query({
 			text: q,
 			from: c.path,
 			linked: c.linked,
-			limit: this.settings.cards,
+			limit: this.settings.cards * 3,
 			kinds: new Set(this.settings.kinds),
 			meaning,
 			near: NEAR_NOTE[this.settings.near],
 		});
 		const words = this.settings.words ? this.words.rank(c.text, meaning, 12, NEAR_WORD[this.settings.near]) : [];
-		this.results = { mode: "paragraph", label: clip(c.text.replace(/\s+/g, " "), 60), hits, words };
+		const { hits, notes } = this.split(found, this.settings.cards);
+		this.results = { mode: "paragraph", label: clip(c.text.replace(/\s+/g, " "), 60), hits, notes, words };
 		this.views().forEach((v) => v.show(this.results));
 	}
 
@@ -414,13 +418,19 @@ export default class NearbyPlugin extends Plugin {
 	private runSearch() {
 		const t = this.searchText;
 		const meaning = this.settings.meaning && this.meaning.ready ? this.meaning.embed(t) : null;
-		const hits = this.index.query({ text: t, limit: 30, kinds: new Set(this.settings.kinds), meaning, near: NEAR_NOTE[this.settings.near], search: true });
+		const found = this.index.query({ text: t, limit: 40, kinds: new Set(this.settings.kinds), meaning, near: NEAR_NOTE[this.settings.near], search: true });
 		const lower = t.toLowerCase();
 		const ranked = this.words.rank(t, meaning, 20, NEAR_WORD[this.settings.near]).map((r) => ({ ...r, used: false }));
 		const byName = this.words.all.filter((w) => w.word.toLowerCase().includes(lower) && !ranked.some((r) => r.word.id === w.id)).map((w) => ({ word: w, score: 99, used: false }));
 		const words = this.settings.words ? [...byName, ...ranked].slice(0, 20) : [];
-		this.results = { mode: "search", label: t, hits, words };
+		const { hits, notes } = this.split(found, 20);
+		this.results = { mode: "search", label: t, hits, notes, words };
 		this.views().forEach((v) => v.show(this.results));
+	}
+
+	/** Media first, up to [n]; your own notes in their own list, up to 4 (more for a search). */
+	private split(found: Hit[], n: number): { hits: Hit[]; notes: Hit[] } {
+		return { hits: found.filter((h) => isMedia(h.note.kind)).slice(0, n), notes: found.filter((h) => !isMedia(h.note.kind)).slice(0, Math.max(4, n / 2)) };
 	}
 
 	// ---- Using a card

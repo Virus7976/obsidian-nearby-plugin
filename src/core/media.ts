@@ -45,6 +45,9 @@ const WORDS: [RegExp, Kind][] = [
 function kindOfWord(w: string): Kind | null {
 	const k = w.toLowerCase().trim().replace(/^#/, "");
 	for (const [re, kind] of WORDS) if (re.test(k)) return kind;
+	// "obsitube-video", "obsitube-movie", "book_note": any part names the kind.
+	const parts = k.split(/[-_\s]+/);
+	if (parts.length > 1) for (const part of parts) for (const [re, kind] of WORDS) if (re.test(part)) return kind;
 	return null;
 }
 
@@ -81,11 +84,41 @@ export function kindOf(fm: Record<string, unknown> | undefined, tags: string[], 
 	const folders = path.split("/").slice(0, -1).map((s) => s.toLowerCase());
 	for (const f of folders.reverse()) {
 		if (f === "obsitube") return "video";
+		// A reader app: a web page is an article, anything else a book.
+		if (f === "obsiread" || f === "readest") return src.trim() ? "article" : "book";
 		if (f === "obsilearn") return "course";
 		const k = kindOfWord(f);
 		if (k) return k;
 	}
 	return "note";
+}
+
+/**
+ * The name to show: the note's title property (with its year), else its file name made readable.
+ * "2026-12-23_clipping_andrew-tate-s-talk_v1" becomes "Andrew tate's talk".
+ */
+export function displayName(basename: string, fm: Record<string, unknown> | undefined): string {
+	const t = fm ? prop(fm, ["title", "name"]) : undefined;
+	const y = fm ? prop(fm, ["year"]) : undefined;
+	if (typeof t === "string" && t.trim()) {
+		const title = t.trim();
+		const year = typeof y === "number" || (typeof y === "string" && /^\d{4}$/.test(y)) ? String(y) : "";
+		return year && !title.includes(year) ? `${title} (${year})` : title;
+	}
+	const m = /^\d{4}-\d{2}(?:-\d{2})?_(?:[a-z]+_)?(.+?)(?:_v\d+)?$/i.exec(basename);
+	if (!m) return basename;
+	const words = m[1].replace(/-s-/g, "'s ").replace(/[-_]+/g, " ").trim();
+	return words.charAt(0).toUpperCase() + words.slice(1);
+}
+
+/** Two notes about one film or book: the same name, any case, without its year. */
+export function sameWorkKey(name: string): string {
+	return name.toLowerCase().replace(/\s*\((?:19|20)\d\d\)\s*$/, "").replace(/^the\s+/, "").replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+}
+
+/** Films, books, videos…: everything but a plain note or a person. */
+export function isMedia(k: Kind): boolean {
+	return k !== "note" && k !== "person";
 }
 
 /** The picture named in the properties: a web address, a vault path or a [[link]]. Empty when there is none. */

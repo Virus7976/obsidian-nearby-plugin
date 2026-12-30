@@ -21,7 +21,6 @@ export class NearbyView extends ItemView {
 	private shown: Results | null = null;
 	private inside = false;
 	private open = new Set<string>();
-	private twins = new Set<string>();
 	private folded = new Set<string>();
 
 	constructor(
@@ -180,15 +179,17 @@ export class NearbyView extends ItemView {
 			return;
 		}
 
-		const notes = this.section("notes", r?.mode === "search" ? "Notes" : "Fits this paragraph", pinned.length + hits.length);
-		if (notes) {
-			// Two notes with one name: each says its folder.
-			const names = new Map<string, number>();
-			for (const h of [...pinned, ...hits]) names.set(h.note.title, (names.get(h.note.title) ?? 0) + 1);
-			this.twins = new Set([...names].filter(([, n]) => n > 1).map(([t]) => t));
-			for (const h of pinned) this.card(notes, h, true);
-			for (const h of hits) this.card(notes, h, false);
-			if (!hits.length && !pinned.length) this.note(notes, r?.mode === "search" ? "No note has these words." : "Nothing close to this paragraph yet. Keep writing.");
+		const media = this.section("media", "Films, books and videos", pinned.length + hits.length);
+		if (media) {
+			for (const h of pinned) this.row(media, h, true);
+			for (const h of hits) this.row(media, h, false);
+			if (!hits.length && !pinned.length) this.note(media, r?.mode === "search" ? "No film, book or video has these words." : "Nothing close to this paragraph yet. Keep writing.");
+		}
+
+		const own = (r?.notes ?? []).filter((h) => !this.plugin.pins.has(h.note.path));
+		if (own.length) {
+			const box = this.section("notes", "Your notes", own.length);
+			if (box) for (const h of own) this.row(box, h, false);
 		}
 
 		if (this.plugin.settings.words && this.plugin.words.size) {
@@ -256,83 +257,100 @@ export class NearbyView extends ItemView {
 		img.addEventListener("error", icon, { once: true });
 	}
 
-	private card(box: HTMLElement, h: Hit, pinned: boolean) {
+	/**
+	 * One film, book, video or note: a short row with its picture, name, kind and why. Click it to open it: the
+	 * pieces that fit, each with Insert quote, and Open note.
+	 */
+	private row(box: HTMLElement, h: Hit, pinned: boolean) {
 		const path = h.note.path;
 		const isOpen = this.open.has(path);
-		const card = box.createDiv({ cls: "nearby-card" });
-		card.toggleClass("is-pinned", pinned);
-		card.setAttrs({
-			"data-sidebar-jump-row": "",
-			"data-sidebar-jump-label": h.note.title,
-			"aria-expanded": String(isOpen),
-			draggable: "true",
-			role: "listitem",
-		});
+		const name = h.note.name ?? h.note.title;
+		const pieces = [h.block, ...h.more].filter((b): b is Block => !!b);
+		const wrap = box.createDiv({ cls: "nearby-item" });
+		wrap.toggleClass("is-open", isOpen);
+		const row = wrap.createDiv({ cls: "nearby-row" });
+		row.toggleClass("is-pinned", pinned);
+		row.setAttrs({ "data-sidebar-jump-row": "", "data-sidebar-jump-label": name, "aria-expanded": String(isOpen), draggable: "true", role: "button", tabindex: "0" });
+		row.setAttr("data-sidebar-jump-open", "");
 
-		this.picture(card, h);
-		const body = card.createDiv({ cls: "nearby-body" });
-		const title = body.createDiv({ cls: "nearby-title", text: h.note.title });
-		title.setAttr("data-sidebar-jump-open", "");
-		const folder = this.twins.has(h.note.title) ? h.note.path.split("/").slice(0, -1).join("/") || "/" : "";
-		const meta = [folder ? `${KIND_NAME[h.note.kind]} in ${folder}` : KIND_NAME[h.note.kind], ...h.why].filter(Boolean);
-		body.createDiv({ cls: "nearby-meta", text: meta.length > 1 ? `${meta[0]} · ${meta.slice(1).join(", ")}` : meta[0] });
-		if (h.block) this.snippet(body, h.block, isOpen ? 600 : 180);
+		this.picture(row, h);
+		const body = row.createDiv({ cls: "nearby-body" });
+		body.createDiv({ cls: "nearby-title", text: name });
+		// The kind and the two strongest reasons: the row stays one glance long.
+		const why = h.why.filter(Boolean).slice(0, 2);
+		body.createDiv({ cls: "nearby-meta", text: `${KIND_NAME[h.note.kind]}${why.length ? " · " + why.join(", ") : ""}` });
 
-		const acts = card.createDiv({ cls: "nearby-actions" });
-		this.button(acts, "link", "Insert link", () => this.plugin.insertLink(h, h.block?.blockId ? h.block : null));
-		if (h.block) this.button(acts, "text-quote", "Insert quote", () => this.plugin.insertQuote(h, h.block));
+		const acts = row.createDiv({ cls: "nearby-actions" });
+		this.button(acts, "link", "Insert link", () => this.plugin.insertLink(h));
 		const pin = this.button(acts, pinned ? "pin-off" : "pin", pinned ? "Unpin" : "Pin to the top", () => this.plugin.togglePin(h));
 		pin.setAttr("aria-pressed", String(pinned));
 		pin.toggleClass("is-active", pinned);
+		const chev = row.createDiv({ cls: "nearby-chevron" });
+		setIcon(chev, "chevron-right");
 
-		// Open: the full piece and up to three more from the same note, each ready to quote.
 		if (isOpen) {
-			const more = body.createDiv({ cls: "nearby-more" });
-			for (const b of h.more) {
-				const row = more.createDiv({ cls: "nearby-piece" });
-				this.snippet(row, b, 400);
-				const a = row.createDiv({ cls: "nearby-actions" });
+			const more = wrap.createDiv({ cls: "nearby-more" });
+			for (const b of pieces) {
+				const piece = more.createDiv({ cls: "nearby-piece" });
+				const text = this.snippet(piece, b, 1200);
+				text.addEventListener("click", () => text.toggleClass("is-full", !text.hasClass("is-full")));
+				const a = piece.createDiv({ cls: "nearby-actions" });
 				this.button(a, "text-quote", "Insert quote", () => this.plugin.insertQuote(h, b));
+				// Drag a piece: the quote with its link.
+				piece.setAttr("draggable", "true");
+				piece.addEventListener("dragstart", (e) => {
+					const from = this.plugin.editorView()?.file?.path ?? "";
+					e.dataTransfer?.setData("text/plain", "\n" + this.plugin.markdownFor(h, b, true, from) + "\n");
+				});
 			}
-			const go = more.createEl("button", { cls: "nearby-open", text: "Open note" });
+			if (!pieces.length) more.createDiv({ cls: "nearby-note", text: "Nothing in this note fits the paragraph. Its name does." });
+			const go = more.createEl("button", { cls: "nearby-open", text: h.also.length ? `Open note (${h.also.length + 1})` : "Open note" });
 			go.addEventListener("click", (e) => {
 				e.stopPropagation();
 				void this.plugin.openNote(h, h.block, true);
 			});
 		}
 
-		card.addEventListener("click", (e) => {
-			if ((e.target as HTMLElement).closest(".nearby-actions, .nearby-open")) return;
+		const toggle = () => {
+			if (this.open.has(path)) this.open.delete(path);
+			else this.open.add(path);
+			this.draw();
+		};
+		row.addEventListener("click", (e) => {
+			if ((e.target as HTMLElement).closest(".nearby-actions")) return;
 			if (e.ctrlKey || e.metaKey) {
 				void this.plugin.openNote(h, h.block, true);
 				return;
 			}
-			if (this.open.has(path)) this.open.delete(path);
-			else this.open.add(path);
-			this.draw();
+			toggle();
 		});
-		card.addEventListener("auxclick", (e) => {
+		row.addEventListener("keydown", (e) => {
+			if ((e.key === "Enter" || e.key === " ") && e.target === row) {
+				e.preventDefault();
+				toggle();
+			}
+		});
+		row.addEventListener("auxclick", (e) => {
 			if (e.button === 1) void this.plugin.openNote(h, h.block, true);
 		});
 		// Hover with Ctrl (Cmd) held: Obsidian's own page preview, at the piece.
-		card.addEventListener("mouseover", (e) => {
-			this.app.workspace.trigger("hover-link", { event: e, source: VIEW_TYPE, hoverParent: this, targetEl: card, linktext: path, state: h.block ? { scroll: h.block.line } : undefined });
+		row.addEventListener("mouseover", (e) => {
+			this.app.workspace.trigger("hover-link", { event: e, source: VIEW_TYPE, hoverParent: this, targetEl: row, linktext: path, state: h.block ? { scroll: h.block.line } : undefined });
 		});
-		// Drag into the note: a quote when you drag its words, else a link.
-		card.addEventListener("dragstart", (e) => {
+		// Drag the row into the note: a link.
+		row.addEventListener("dragstart", (e) => {
 			const from = this.plugin.editorView()?.file?.path ?? "";
-			const onText = (e.target as HTMLElement).closest?.(".nearby-snippet");
-			const text = this.plugin.markdownFor(h, h.block, !!onText, from);
-			e.dataTransfer?.setData("text/plain", onText ? "\n" + text + "\n" : text);
+			e.dataTransfer?.setData("text/plain", this.plugin.markdownFor(h, null, false, from));
 			if (e.dataTransfer) e.dataTransfer.effectAllowed = "copy";
 		});
 	}
 
-	private snippet(box: HTMLElement, b: Block, n: number) {
+	private snippet(box: HTMLElement, b: Block, n: number): HTMLElement {
 		const s = box.createDiv({ cls: "nearby-snippet" });
 		s.toggleClass("is-quote", b.kind === "quote");
 		if (b.heading) s.createSpan({ cls: "nearby-where", text: b.heading + ": " });
 		s.appendText(clip(b.text, n));
+		return s;
 	}
 
 	private word(box: HTMLElement, r: RankedWord) {

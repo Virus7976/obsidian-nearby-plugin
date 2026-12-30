@@ -8,13 +8,14 @@ Write about fear, and it shows the film you clipped a scene from, the book quote
 
 1. Open the pane: click the radar icon in the ribbon, or run **Nearby: Open**.
 2. Write in a note. When you stop typing, the pane reads the paragraph your cursor is in.
-3. Use a card:
-   - **Insert link** puts a link to the note at your cursor.
-   - **Insert quote** puts the piece in as a quote, with its link under it.
-   - **Pin** keeps the card at the top while you write.
-   - Click a card to see more pieces from the same note. **Open note** opens it in a new tab.
-   - Drag a card into your note for a link. Drag its text for a quote.
-   - Hold Ctrl (Cmd on a Mac) and point at a card to see Obsidian's page preview.
+3. The pane lists the films, books and videos that fit, one short row each, and your own notes under them.
+   - Click a row to open it. It shows the pieces of that note that fit. **Insert quote** puts a piece in as a quote, with its link under it. Click a piece to read all of it.
+   - **Insert link** on a row puts a link to the note at your cursor.
+   - **Pin** keeps the row at the top while you write.
+   - **Open note** opens it in a new tab.
+   - Drag a row into your note for a link. Drag a piece for a quote.
+   - Hold Ctrl (Cmd on a Mac) and point at a row to see Obsidian's page preview.
+   - Two notes about one film or book (say, a movie tracker's note and a clipping) show as one row.
 4. Click a word to put it in your note. A check shows the words already in this paragraph.
 
 The search box at the top finds notes and words for what you type. Press Esc to go back to your paragraph.
@@ -29,7 +30,7 @@ The pane holds still while your mouse or keys are in it, so a card never moves a
 - **Names.** A note you name or link in your paragraph comes first, marked "You named it".
 - **Meaning (optional).** A small model finds pieces that say the same thing in other words, like "afraid" and "dread". It runs on your device. See below.
 
-Each card says why it shows: the words it shares with your paragraph, "You named it", or "close in meaning".
+Each row says why it shows: the words it shares with your paragraph, "You named it", or "close in meaning".
 
 ## What a note is
 

@@ -47,26 +47,26 @@
 }
 .nearby-head .collapse-icon.is-collapsed svg { transform: rotate(-90deg); }
 
-/* A card: picture, title, kind and why, the piece; its buttons on the right. */
-.nearby-card {
+/* A row: picture, name, kind and why; its buttons on hover; a chevron that turns when open. */
+.nearby-row {
 	display: flex;
-	gap: var(--size-4-3);
-	align-items: flex-start;
-	padding: var(--size-4-2);
-	border-radius: var(--radius-m);
+	gap: var(--size-4-2);
+	align-items: center;
+	padding: var(--size-4-1) var(--size-4-2);
+	border-radius: var(--radius-s);
 	cursor: pointer;
-	position: relative;
+	min-height: 40px;
 }
-.nearby-card:hover,
+.nearby-row:hover,
 .nearby-word:hover { background-color: var(--background-modifier-hover); }
-.nearby-card:focus-visible,
+.nearby-row:focus-visible,
 .nearby-word:focus-visible { box-shadow: 0 0 0 2px var(--background-modifier-border-focus); outline: none; }
-.nearby-card.is-pinned { background-color: var(--background-secondary-alt); }
+.nearby-item.is-open > .nearby-row { background-color: var(--background-modifier-hover); }
 
 .nearby-pic {
 	flex: 0 0 auto;
-	width: 40px;
-	height: 60px;
+	width: 28px;
+	height: 42px;
 	border-radius: var(--radius-s);
 	overflow: hidden;
 	background-color: var(--background-modifier-hover);
@@ -76,13 +76,14 @@
 	color: var(--text-faint);
 }
 .nearby-pic img { width: 100%; height: 100%; object-fit: cover; display: block; }
-.nearby-pic.is-icon { height: 40px; }
+.nearby-pic.is-icon { height: 28px; background: none; }
+.nearby-pic.is-icon svg { width: var(--icon-s); height: var(--icon-s); }
 
 .nearby-body { flex: 1; min-width: 0; }
 
 .nearby-title {
 	font-size: var(--font-ui-small);
-	font-weight: var(--font-semibold);
+	font-weight: var(--font-medium);
 	color: var(--text-normal);
 	overflow: hidden;
 	text-overflow: ellipsis;
@@ -92,59 +93,60 @@
 .nearby-meta {
 	font-size: var(--font-ui-smaller);
 	color: var(--text-faint);
-	margin-top: 1px;
 	overflow: hidden;
 	text-overflow: ellipsis;
 	white-space: nowrap;
 }
 
-.nearby-snippet {
-	margin-top: var(--size-4-1);
-	font-size: var(--font-ui-small);
-	color: var(--text-muted);
-	line-height: var(--line-height-normal);
-	overflow-wrap: anywhere;
-}
-.nearby-snippet.is-quote {
-	border-inline-start: 2px solid var(--blockquote-border-color, var(--interactive-accent));
-	padding-inline-start: var(--size-4-2);
-	font-style: italic;
-}
-.nearby-where { color: var(--text-faint); font-style: normal; }
-/* Closed cards show three lines; an open card shows the whole piece. */
-.nearby-card[aria-expanded="false"] .nearby-snippet {
-	display: -webkit-box;
-	-webkit-line-clamp: 3;
-	-webkit-box-orient: vertical;
-	overflow: hidden;
-}
+.nearby-chevron { flex: 0 0 auto; color: var(--text-faint); display: flex; }
+.nearby-chevron svg { width: var(--icon-xs, 14px); height: var(--icon-xs, 14px); transition: transform 120ms ease; }
+.nearby-item.is-open .nearby-chevron svg { transform: rotate(90deg); }
 
 /* Buttons show on hover and focus; always on a phone, where there is no hover. */
 .nearby-actions {
 	display: flex;
-	gap: 2px;
+	gap: 0;
 	align-items: center;
 	opacity: 0;
 	flex: 0 0 auto;
 }
-.nearby-card:hover > .nearby-actions,
-.nearby-card:focus-within > .nearby-actions,
+.nearby-row:hover .nearby-actions,
+.nearby-row:focus-within .nearby-actions,
+.nearby-row.is-pinned .nearby-actions,
 .nearby-word:hover .nearby-actions,
 .nearby-word:focus-within .nearby-actions,
 .nearby-piece:hover .nearby-actions,
-.nearby-card.is-pinned > .nearby-actions,
+.nearby-piece:focus-within .nearby-actions,
 .is-mobile .nearby-actions { opacity: 1; }
-.nearby-card > .nearby-actions { flex-direction: column; }
 .nearby-btn.is-active { color: var(--interactive-accent); }
 
+/* Open: the pieces that fit, under the row, lined up with its name. */
 .nearby-more {
-	margin-top: var(--size-4-2);
 	display: flex;
 	flex-direction: column;
 	gap: var(--size-4-2);
+	padding: var(--size-4-2) var(--size-4-2) var(--size-4-3) calc(28px + var(--size-4-2) * 2);
 }
 .nearby-piece { display: flex; gap: var(--size-4-1); align-items: flex-start; }
-.nearby-piece .nearby-snippet { flex: 1; margin-top: 0; }
+.nearby-piece .nearby-snippet { flex: 1; }
+.nearby-snippet {
+	font-size: var(--font-ui-small);
+	color: var(--text-muted);
+	line-height: var(--line-height-normal);
+	overflow-wrap: anywhere;
+	border-inline-start: 2px solid var(--background-modifier-border);
+	padding-inline-start: var(--size-4-2);
+}
+/* Four lines until you click the piece. */
+.nearby-piece .nearby-snippet:not(.is-full) {
+	display: -webkit-box;
+	-webkit-line-clamp: 4;
+	-webkit-box-orient: vertical;
+	overflow: hidden;
+	cursor: pointer;
+}
+.nearby-snippet.is-quote { border-inline-start-color: var(--blockquote-border-color, var(--interactive-accent)); }
+.nearby-where { color: var(--text-faint); }
 .nearby-open { align-self: flex-start; font-size: var(--font-ui-smaller); }
 
 /* A word: the word, its meaning on the same line; a check when it is in the paragraph already. */
@@ -171,5 +173,5 @@
 .nearby-used { color: var(--color-green); display: flex; }
 .nearby-used svg { width: var(--icon-s); height: var(--icon-s); }
 
-.is-mobile .nearby-card { padding: var(--size-4-3) var(--size-4-2); }
+.is-mobile .nearby-row { min-height: 48px; }
 .is-mobile .nearby-word { min-height: 44px; }

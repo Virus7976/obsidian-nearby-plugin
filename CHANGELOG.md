@@ -1,5 +1,14 @@
 # What's new
 
+## 1.1.0 (30 Dec 2026)
+
+- The pane is a short list now: one row per film, book or video, with its picture, kind and why it fits. Click a row to open the pieces that fit.
+- Your own notes have their own list, under the films, books and videos.
+- Two notes about one film or book show as one row, with the pieces of both. Copies of one note show once.
+- Readable names: a note's title property, or its file name without the date and version.
+- Kinds from app note types, like obsitube-video, and books and articles from reader app folders.
+- Pieces show four lines. Click one to read all of it.
+
 ## 1.0.0 (30 Dec 2026)
 
 - First release. A side pane shows the notes, quotes and words that fit the paragraph you write, and updates when you stop typing.

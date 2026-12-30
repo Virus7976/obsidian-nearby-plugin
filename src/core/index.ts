@@ -2,13 +2,15 @@
 // a search engine: BM25), a note named or linked in the paragraph comes first, and, when the small meaning model is
 // on, pieces close in meaning count too. One card per note. No Obsidian parts, so it can be tested on its own.
 import type { Block, BlockKind } from "./blocks";
-import type { Kind } from "./media";
+import { sameWorkKey, type Kind } from "./media";
 import { plain, surfaces, terms, words } from "./text";
 
 export interface NoteInfo {
 	path: string;
 	/** The note's name, without ".md". */
 	title: string;
+	/** The name to show: its title property, or the file name made readable. Defaults to [title]. */
+	name?: string;
 	kind: Kind;
 	/** The picture its properties or text name, as written. */
 	picture: string;
@@ -37,6 +39,8 @@ export interface Hit {
 	why: string[];
 	/** Named or linked in the paragraph. */
 	named: boolean;
+	/** Other notes about the same film or book, merged into this one. */
+	also: NoteInfo[];
 }
 
 export interface Query {
@@ -115,7 +119,7 @@ export class NearIndex {
 			keys.push(key);
 		}
 		this.byPath.set(info.path, keys);
-		const n = [info.title, ...info.aliases].map(nameKey).filter(Boolean);
+		const n = [...new Set([info.title, info.name ?? info.title, ...info.aliases])].map(nameKey).filter(Boolean);
 		if (n.length) this.names.set(info.path, n);
 	}
 
@@ -323,11 +327,32 @@ export class NearIndex {
 			const ranked = [...shared].sort((a, b) => this.idf(b) - this.idf(a)).slice(0, 3).map((t) => shown.get(t) ?? t);
 			why.push(...ranked);
 			if (!isNamed && !ranked.length && top && semOf.has(top.key)) why.push("close in meaning");
-			return { note, block: blocks[0] ?? null, more: blocks.slice(1), score, why, named: isNamed };
+			return { note, block: blocks[0] ?? null, more: blocks.slice(1), score, why, named: isNamed, also: [] };
 		};
 
 		const out: Hit[] = [];
 		const used = new Set<string>();
+		// Two notes about one film (a tracker's and a clipping app's) are one row, with the pieces of both.
+		const byWork = new Map<string, Hit>();
+		const merged = (h: Hit) => {
+			const key = sameWorkKey(h.note.name ?? h.note.title);
+			const had = key ? byWork.get(key) : undefined;
+			if (!had) {
+				if (key) byWork.set(key, h);
+				return false;
+			}
+			if (had.note.path === h.note.path || had.also.some((n) => n.path === h.note.path)) return true;
+			had.also.push(h.note);
+			used.add(h.note.path);
+			const pieces = [had.block, ...had.more, h.block, ...h.more].filter((b): b is Block => !!b);
+			const seen = new Set<string>();
+			const uniq = pieces.filter((b) => !seen.has(b.text) && !!seen.add(b.text));
+			had.block = uniq[0] ?? null;
+			had.more = uniq.slice(1, 6);
+			for (const w of h.why) if (!had.why.includes(w) && had.why.length < 4) had.why.push(w);
+			if (!had.note.picture && h.note.picture) had.note = { ...had.note, picture: h.note.picture };
+			return true;
+		};
 		// Copies of one note (v1, v2, v3) show once: the same best piece is the same card.
 		const seenText = new Set<string>();
 		const fresh = (h: Hit) => {
@@ -338,7 +363,7 @@ export class NearIndex {
 		};
 		for (const p of named.slice(0, Math.max(1, Math.ceil(limit / 2)))) {
 			const h = hitFor(p, true);
-			if (h && fresh(h)) {
+			if (h && !merged(h) && fresh(h)) {
 				out.push(h);
 				used.add(p);
 			}
@@ -351,7 +376,7 @@ export class NearIndex {
 			.sort((a, b) => b.score - a.score);
 		for (const h of rest) {
 			if (out.length >= limit) break;
-			if (fresh(h)) out.push(h);
+			if (!merged(h) && fresh(h)) out.push(h);
 		}
 		return out;
 	}

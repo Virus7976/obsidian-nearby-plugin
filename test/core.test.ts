@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { paragraphAt, splitBlocks } from "../src/core/blocks";
 import { NearIndex, type NoteInfo } from "../src/core/index";
-import { firstPicture, kindOf, pictureOf, pictureTarget } from "../src/core/media";
+import { displayName, firstPicture, kindOf, pictureOf, pictureTarget, sameWorkKey } from "../src/core/media";
 import { clip, plain, stem, terms } from "../src/core/text";
 import { parseObsiVocabulary, usedIn, WordIndex, wordFromNote } from "../src/core/words";
 import { cleanSettings, DEFAULTS } from "../src/settings";
@@ -210,4 +210,25 @@ test("copies of one note show once; a named note with no fitting piece still sho
 	const hits = ix.query({ text: "Being afraid, fear made me freeze. I watched Heat last night.", limit: 6 });
 	assert.deepEqual(hits.map((h) => h.note.path), ["Films/Heat.md", "Clips/1984_v1.md"]);
 	assert.ok(hits[0].block?.text.startsWith("A crew"));
+});
+
+test("names to show, and kinds from app types", () => {
+	assert.equal(displayName("2026-12-23_clipping_andrew-tate-s-big-talk_v1", {}), "Andrew tate's big talk");
+	assert.equal(displayName("The Accountant (2016)", { title: "The Accountant", year: 2016 }), "The Accountant (2016)");
+	assert.equal(displayName("Plain note", undefined), "Plain note");
+	assert.equal(kindOf({ type: "obsitube-video" }, [], "x.md"), "video");
+	assert.equal(kindOf({ type: "obsitube-movie" }, [], "x.md"), "film");
+	assert.equal(kindOf({}, [], "Obsi/ObsiRead/Book.md"), "book");
+	assert.equal(kindOf({ url: "https://site.com/a" }, [], "Obsi/ObsiRead/Post.md"), "article");
+	assert.equal(sameWorkKey("The Accountant (2016)"), sameWorkKey("accountant"));
+});
+
+test("two notes about one film are one row with the pieces of both", () => {
+	const ix = new NearIndex();
+	ix.set({ ...note("Movies/The Accountant (2016).md", "film"), name: "The Accountant (2016)" }, splitBlocks("I rated it five stars, my favorite film about a quiet accountant."));
+	ix.set({ ...note("Obsi/ObsiTube/Movies/The Accountant (2016).md", "film"), name: "The Accountant (2016)" }, splitBlocks("> Life is a series of choices. People are afraid of you because you are different."));
+	const hits = ix.query({ text: "Being afraid and different. In The Accountant he was never caught.", limit: 6 });
+	assert.equal(hits.length, 1);
+	assert.equal(hits[0].also.length, 1);
+	assert.equal([hits[0].block, ...hits[0].more].length, 2);
 });
