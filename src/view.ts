@@ -22,7 +22,7 @@ export class NearbyView extends ItemView {
 	private shown: Results | null = null;
 	private inside = false;
 	/** Results you opened, by path. All start folded. */
-	private open = new Set<string>();
+	private opened = new Set<string>();
 	private folded = new Set<string>();
 	/** The paragraph's word keys, for the highlight. */
 	private keys = new Set<string>();
@@ -56,7 +56,7 @@ export class NearbyView extends ItemView {
 		const bar = root.createDiv({ cls: "nav-header" }).createDiv({ cls: "nav-buttons-container" });
 		this.filterBtn = this.navButton(bar, "list-filter", "Show only", (e) => this.filterMenu(e));
 		this.navButton(bar, "chevrons-down-up", "Fold all", () => {
-			this.open.clear();
+			this.opened.clear();
 			this.draw();
 		});
 
@@ -273,7 +273,7 @@ export class NearbyView extends ItemView {
 	 */
 	private result(box: HTMLElement, h: Hit, pinned: boolean) {
 		const path = h.note.path;
-		const isOpen = this.open.has(path);
+		const isOpen = this.opened.has(path);
 		const name = h.note.name ?? h.note.title;
 		const pieces = [h.block, ...h.more].filter((b): b is Block => !!b);
 		const group = box.createDiv({ cls: "search-result tree-item" + (isOpen ? "" : " is-collapsed") });
@@ -314,8 +314,8 @@ export class NearbyView extends ItemView {
 		}
 
 		const toggle = () => {
-			if (this.open.has(path)) this.open.delete(path);
-			else this.open.add(path);
+			if (this.opened.has(path)) this.opened.delete(path);
+			else this.opened.add(path);
 			this.draw();
 		};
 		title.addEventListener("click", (e) => {

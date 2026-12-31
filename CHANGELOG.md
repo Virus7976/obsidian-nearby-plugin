@@ -1,5 +1,9 @@
 # What's new
 
+## 1.2.1 (30 Dec 2026)
+
+- Fixed: the Nearby pane stayed empty. It opens again, with its search box and results.
+
 ## 1.2.0 (30 Dec 2026)
 
 - The pane is built from Obsidian's own Search pane parts now, so it looks and works like the rest of Obsidian: folding results with a count, the matches under each, and the shared words in Obsidian's search highlight.
