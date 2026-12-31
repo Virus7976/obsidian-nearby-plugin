@@ -1,9 +1,9 @@
 {
 	"id": "nearby",
 	"name": "Nearby",
-	"version": "1.2.1",
+	"version": "1.3.0",
 	"minAppVersion": "1.13.2",
-	"description": "Shows the notes, quotes and words from your vault that fit the paragraph you are writing.",
+	"description": "No longer updated: Nearby is now part of the Clips plugin (Follow the paragraph). Shows the notes, quotes and words that fit the paragraph you are writing.",
 	"author": "Virus7976",
 	"authorUrl": "https://github.com/Virus7976",
 	"isDesktopOnly": false

@@ -1,5 +1,14 @@
 # Nearby
 
+> [!important] Nearby is now part of Clips
+> Nearby gets no more updates. Everything it did is in the [Clips](https://github.com/Virus7976/Obsi-Clips) plugin now.
+>
+> 1. Install **Clips** from Community plugins.
+> 2. Open the Clips side bar and click the radar button, **Follow the paragraph**.
+> 3. Turn Nearby off. Your Nearby settings come over to Clips by themselves.
+>
+> Clips shows the clips that fit the paragraph at your cursor, then your notes and words that fit it, the same as Nearby did.
+
 Nearby shows the notes, quotes and words from your vault that fit the paragraph you are writing. It is a side pane that updates when you stop typing.
 
 Write about fear, and it shows the film you clipped a scene from, the book quote you highlighted, and the word you saved last week that means "weighed down". Click to put a link, a quote or the word in your note.

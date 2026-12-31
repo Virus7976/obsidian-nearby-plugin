@@ -1,5 +1,10 @@
 # What's new
 
+## 1.3.0 (31 Dec 2026)
+
+- **Nearby is now part of Clips.** This is the last Nearby update. Install Clips from Community plugins and click the radar button in its side bar (Follow the paragraph). Your Nearby settings come over, and you can turn Nearby off.
+- Nearby says this once, when Obsidian starts.
+
 ## 1.2.1 (30 Dec 2026)
 
 - Fixed: the Nearby pane stayed empty. It opens again, with its search box and results.

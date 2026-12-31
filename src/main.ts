@@ -64,6 +64,13 @@ export default class NearbyPlugin extends Plugin {
 
 	async onload() {
 		this.settings = cleanSettings(await this.loadData());
+		// Nearby moved into Clips. Said once on each device, after Obsidian has started.
+		if (!this.app.loadLocalStorage("nearby-moved-to-clips")) {
+			this.app.workspace.onLayoutReady(() => {
+				new Notice("Nearby is now part of Clips. Install Clips from Community plugins and turn on Follow the paragraph (the radar button in its side bar). Your Nearby settings come over. Nearby gets no more updates.", 0);
+				this.app.saveLocalStorage("nearby-moved-to-clips", "1");
+			});
+		}
 		const dir = this.manifest.dir ?? `${this.app.vault.configDir}/plugins/${this.manifest.id}`;
 		this.meaning = new Meaning(this.app, dir, () => this.settings.meaning);
 		this.register(() => this.meaning.unload());
